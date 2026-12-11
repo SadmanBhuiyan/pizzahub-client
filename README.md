@@ -5,7 +5,7 @@ vendors list their pizzas, customers customize and order them, and admins keep
 the marketplace running.
 
 This is the client for **Assignment 9**. The API lives in a separate Express
-project: [pizzahub-server](https://github.com/tigermursa/pizzahub-server).
+project: [pizzahub-server]
 
 ## Features
 
