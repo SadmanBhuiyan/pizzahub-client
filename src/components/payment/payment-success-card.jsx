@@ -5,31 +5,49 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BadgeCheck, Crown, Loader2, XCircle } from "lucide-react";
 import { getPaymentStatus } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { checkoutVerify } from "@/lib/payment";
+import { formatDate, formatPrice } from "@/lib/format";
 import { Button, buttonVariants } from "@/components/ui/button";
+
+function DetailRow({ label, value, mono = false }) {
+  return (
+    <div className="flex items-start justify-between gap-3 border-b border-border py-1.5 last:border-0">
+      <dt className="shrink-0 text-ink-soft">{label}</dt>
+      <dd
+        className={`text-right font-semibold ${
+          mono ? "font-mono text-[10px] break-all" : ""
+        }`}
+      >
+        {value || "—"}
+      </dd>
+    </div>
+  );
+}
 
 export default function PaymentSuccessCard() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
 
   const [status, setStatus] = useState(null);
+  const [verification, setVerification] = useState(null);
   const [error, setError] = useState("");
   const [attempts, setAttempts] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    if (!sessionId) {
-      setError("No payment session was found in the link.");
-      setChecking(false);
-      return;
-    }
+    if (!sessionId) return;
 
     let active = true;
     let timer;
 
     const check = async () => {
       try {
+        // Verify the session on the server and record the payment.
+        const verified = await checkoutVerify(sessionId);
+        if (!active) return;
+        setVerification(verified);
+
         const data = await getPaymentStatus(sessionId);
         if (!active) return;
         setStatus(data);
@@ -54,23 +72,44 @@ export default function PaymentSuccessCard() {
     };
   }, [sessionId, attempts, refreshKey]);
 
-  const premium = status?.plan === "premium";
+  const details = verification || status;
+  const missingSession = !sessionId;
+  const premium = status?.plan === "premium" || verification?.plan === "premium";
+  const paid = verification?.success === true;
+  const waiting =
+    !missingSession && (checking || (!premium && !error && attempts < 5));
 
   return (
     <div className="rounded-3xl bg-card p-8 text-center ring-1 ring-foreground/8 sm:p-10">
       <span
         className={`mx-auto flex size-16 items-center justify-center rounded-full ${
-          premium ? "bg-basil-soft text-basil" : "bg-amber-soft text-[#8a5b00]"
+          premium
+            ? "bg-basil-soft text-basil"
+            : paid
+              ? "bg-amber-soft text-[#8a5b00]"
+              : "bg-tomato-soft text-destructive"
         }`}
       >
-        {premium ? <BadgeCheck className="size-8" /> : <Crown className="size-8" />}
+        {premium ? (
+          <BadgeCheck className="size-8" />
+        ) : paid ? (
+          <Crown className="size-8" />
+        ) : (
+          <XCircle className="size-8" />
+        )}
       </span>
 
       <h1 className="mt-5 font-display text-3xl font-bold">
-        {premium ? "Premium is active!" : "Payment received"}
+        {premium
+          ? "Premium is active!"
+          : paid
+            ? "Payment received"
+            : waiting
+              ? "Verifying your payment"
+              : "Payment not completed"}
       </h1>
 
-      {checking || (!premium && !error && attempts < 5) ? (
+      {waiting ? (
         <p className="mt-2 flex items-center justify-center gap-2 text-sm text-ink-soft">
           <Loader2 className="size-4 animate-spin" /> Waiting for Stripe to
           confirm your subscription...
@@ -86,11 +125,48 @@ export default function PaymentSuccessCard() {
             </>
           )}
         </p>
+      ) : paid ? (
+        <p className="mt-2 text-sm text-ink-soft">
+          Your payment was confirmed. The webhook may still be processing —
+          refresh in a moment or check your subscription page.
+        </p>
       ) : (
         <p className="mt-2 text-sm text-ink-soft">
-          Your payment went through. The webhook may still be processing — refresh
-          in a moment or check your subscription page.
+          {missingSession
+            ? "No payment session was found in the link. Head back to your subscription page to start the upgrade."
+            : "We could not find a completed payment for this session. Head back to your subscription page to try again."}
         </p>
+      )}
+
+      {details && (
+        <dl className="mt-6 rounded-2xl bg-surface p-4 text-left text-xs">
+          <DetailRow label="Payment status" value={details.payment_status} />
+          <DetailRow label="Session status" value={details.status} />
+          <DetailRow
+            label="Customer email"
+            value={details.customer_email}
+          />
+          <DetailRow
+            label="Payment intent"
+            value={details.payment_intent}
+            mono
+          />
+          <DetailRow
+            label="Metadata"
+            value={
+              details.metadata
+                ? JSON.stringify(details.metadata)
+                : undefined
+            }
+            mono
+          />
+          {details.amount > 0 && (
+            <DetailRow
+              label="Amount"
+              value={formatPrice(details.amount)}
+            />
+          )}
+        </dl>
       )}
 
       {error && (
@@ -115,18 +191,20 @@ export default function PaymentSuccessCard() {
         </Link>
       </div>
 
-      <Button
-        variant="link"
-        className="mt-2"
-        onClick={() => {
-          setAttempts(0);
-          setRefreshKey((value) => value + 1);
-          setChecking(true);
-          setError("");
-        }}
-      >
-        Refresh payment status
-      </Button>
+      {!missingSession && (
+        <Button
+          variant="link"
+          className="mt-2"
+          onClick={() => {
+            setAttempts(0);
+            setRefreshKey((value) => value + 1);
+            setChecking(true);
+            setError("");
+          }}
+        >
+          Refresh payment status
+        </Button>
+      )}
     </div>
   );
 }

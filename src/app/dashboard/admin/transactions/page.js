@@ -119,7 +119,7 @@ export default function AdminTransactionsPage() {
                     {formatDate(entry.createdAt)}
                   </TableCell>
                   <TableCell className="max-w-48 truncate text-xs text-ink-soft">
-                    {entry.reference || "—"}
+                    {entry.stripeSessionId || entry.reference || "—"}
                   </TableCell>
                 </TableRow>
               ))}
