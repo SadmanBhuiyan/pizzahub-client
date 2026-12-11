@@ -15,6 +15,7 @@ export default function PaymentSuccessCard() {
   const [status, setStatus] = useState(null);
   const [error, setError] = useState("");
   const [attempts, setAttempts] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
@@ -51,7 +52,7 @@ export default function PaymentSuccessCard() {
       active = false;
       clearTimeout(timer);
     };
-  }, [sessionId, attempts]);
+  }, [sessionId, attempts, refreshKey]);
 
   const premium = status?.plan === "premium";
 
@@ -119,6 +120,7 @@ export default function PaymentSuccessCard() {
         className="mt-2"
         onClick={() => {
           setAttempts(0);
+          setRefreshKey((value) => value + 1);
           setChecking(true);
           setError("");
         }}
