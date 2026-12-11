@@ -129,10 +129,10 @@ src/
 
 ## Links
 
-- Live site: `https://pizzahub-client.vercel.app`
-- Server API: `https://pizzahub-server.vercel.app`
-- Client repo: `https://github.com/tigermursa/pizzahub-client`
-- Server repo: `https://github.com/tigermursa/pizzahub-server`
+- Live site: _add the deployed Vercel URL here_
+- Server API: _add the deployed server URL here_
+- Client repo: _add the GitHub repository URL here_
+- Server repo: _add the GitHub repository URL here_
 
 ## Notes
 
