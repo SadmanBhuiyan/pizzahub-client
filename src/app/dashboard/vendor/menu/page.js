@@ -74,7 +74,9 @@ export default function VendorMenuPage() {
   };
 
   const isFree = session?.user?.subscriptionPlan !== "premium";
-  const atLimit = isFree && items.length >= 3;
+  // Rejected items do not count towards the free plan limit, the server agrees.
+  const activeCount = items.filter((item) => item.status !== "rejected").length;
+  const atLimit = isFree && activeCount >= 3;
 
   return (
     <div className="space-y-6">
@@ -97,7 +99,7 @@ export default function VendorMenuPage() {
         <div className="flex flex-col gap-3 rounded-2xl bg-amber-soft p-4 text-sm text-[#8a5b00] sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2 font-medium">
             <Crown className="size-4" />
-            Free plan: up to 3 active menu items. You are using {items.length}.
+            Free plan: up to 3 active menu items. You are using {activeCount}.
           </p>
           <Link
             href="/dashboard/vendor/subscription"
