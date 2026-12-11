@@ -89,10 +89,10 @@ export const updateMenuItem = (id, body) =>
   authRequest(`/api/vendor/menu/${id}`, { method: "PATCH", body });
 export const deleteMenuItem = (id) =>
   authRequest(`/api/vendor/menu/${id}`, { method: "DELETE" });
-export const setItemAvailability = (id, status) =>
+export const setItemAvailability = (id, isAvailable) =>
   authRequest(`/api/vendor/menu/${id}/availability`, {
     method: "PATCH",
-    body: { status },
+    body: { isAvailable },
   });
 export const getVendorOrders = () => authRequest("/api/vendor/orders");
 export const getVendorOverview = () => authRequest("/api/vendor/overview");
