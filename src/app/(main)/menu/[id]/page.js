@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Crown,
   Heart,
+  MapPin,
   Minus,
   Plus,
   ShoppingBag,
@@ -53,6 +54,7 @@ export default function ItemDetailsPage() {
   const [crust, setCrust] = useState("Classic Hand Tossed");
   const [toppings, setToppings] = useState([]);
   const [quantity, setQuantity] = useState(1);
+  const [activeImage, setActiveImage] = useState(null);
 
   useEffect(() => {
     if (!isPending && !user) {
@@ -64,7 +66,6 @@ export default function ItemDetailsPage() {
     if (!id || !user) return;
     let active = true;
 
-    setLoading(true);
     getMenuItem(id)
       .then((data) => {
         if (!active) return;
@@ -106,6 +107,11 @@ export default function ItemDetailsPage() {
       toppingPrice
     );
   }, [item, sizeOption, crustOption, toppingPrice]);
+
+  const gallery = useMemo(() => {
+    if (!item) return [];
+    return [...new Set([item.image, ...(item.images || [])].filter(Boolean))];
+  }, [item]);
 
   const toggleTopping = (value) => {
     setToppings((current) =>
@@ -220,7 +226,7 @@ export default function ItemDetailsPage() {
         <div>
           <div className="relative aspect-square overflow-hidden rounded-[2rem] ring-1 ring-foreground/10">
             <Image
-              src={item.image || FALLBACK_IMAGE}
+              src={activeImage || item.image || FALLBACK_IMAGE}
               alt={item.name}
               fill
               priority
@@ -249,6 +255,32 @@ export default function ItemDetailsPage() {
             </button>
           </div>
 
+          {gallery.length > 1 && (
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {gallery.map((url) => (
+                <button
+                  key={url}
+                  type="button"
+                  onClick={() => setActiveImage(url)}
+                  aria-label="View image"
+                  className={`relative size-16 shrink-0 overflow-hidden rounded-xl ring-2 transition ${
+                    (activeImage || item.image) === url
+                      ? "ring-primary"
+                      : "ring-border hover:ring-primary/50"
+                  }`}
+                >
+                  <Image
+                    src={url}
+                    alt={`${item.name} preview`}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="mt-4 grid grid-cols-3 gap-3 text-center">
             <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/8">
               <p className="font-display text-lg font-bold">{item.rating ? item.rating.toFixed(1) : "New"}</p>
@@ -273,6 +305,18 @@ export default function ItemDetailsPage() {
             <span>{item.vendorName}</span>
             {vendor?.isPremium && (
               <Badge className="bg-secondary/20 text-[#8a5b00]">Premium kitchen</Badge>
+            )}
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
+            <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-medium ring-1 ring-border">
+              {item.category}
+            </span>
+            {item.location && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-4" />
+                {item.location}
+              </span>
             )}
           </div>
 

@@ -9,9 +9,11 @@ import {
   Heart,
   ShoppingBag,
   Wallet,
+  XCircle,
 } from "lucide-react";
 import { getCustomerOverview } from "@/lib/api";
 import { DashboardHeading, EmptyState, Panel, StatCard } from "@/components/dashboard/ui";
+import { DonutBreakdown } from "@/components/dashboard/charts";
 import OrderRow from "@/components/dashboard/order-row";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -80,10 +82,11 @@ export default function CustomerOverviewPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard label="Total orders" value={stats.totalOrders || 0} icon={ShoppingBag} tone="primary" />
         <StatCard label="Pending" value={stats.pending || 0} icon={Clock} tone="amber" hint="Waiting for the kitchen" />
         <StatCard label="Accepted" value={stats.accepted || 0} icon={CheckCircle2} tone="basil" />
+        <StatCard label="Rejected" value={stats.rejected || 0} icon={XCircle} tone="plain" hint="Not accepted by the kitchen" />
         <StatCard label="Total spent" value={`$${(stats.totalSpent || 0).toFixed(2)}`} icon={Wallet} tone="plain" />
       </div>
 
@@ -118,6 +121,17 @@ export default function CustomerOverviewPage() {
         </Panel>
 
         <div className="space-y-4">
+          <DonutBreakdown
+            title="Order status"
+            description="A quick look at how your orders ended up."
+            data={[
+              { name: "Pending", value: stats.pending || 0 },
+              { name: "Accepted", value: stats.accepted || 0 },
+              { name: "Rejected", value: stats.rejected || 0 },
+              { name: "Cancelled", value: stats.cancelled || 0 },
+            ]}
+          />
+
           <Panel title="Quick links">
             <div className="space-y-2">
               <Link

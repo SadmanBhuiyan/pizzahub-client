@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Store } from "lucide-react";
+import { ArrowRight, Heart, MapPin, Store } from "lucide-react";
 import { FALLBACK_IMAGE } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
 import { useWishlist } from "@/lib/wishlist-context";
@@ -54,7 +54,7 @@ export default function MenuCard({ item, featured = false }) {
               </Badge>
             )}
             {bestSeller && (
-              <Badge className="border-amber/30 bg-amber-soft font-bold text-[#8a5b00]">
+              <Badge className="border-amber/30 bg-amber-soft font-bold text-[#bc571d]">
                 Best seller
               </Badge>
             )}
@@ -76,6 +76,18 @@ export default function MenuCard({ item, featured = false }) {
             <span className="truncate">{item.vendorName}</span>
           </p>
 
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
+            <span className="rounded-full bg-surface px-2 py-0.5 font-medium ring-1 ring-border">
+              {item.category}
+            </span>
+            {item.location && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-3.5" />
+                <span className="truncate">{item.location}</span>
+              </span>
+            )}
+          </div>
+
           <div className="mt-auto flex items-center justify-between pt-2">
             <Rating value={item.rating} count={item.ratingCount} />
             <div className="text-right">
@@ -88,6 +100,10 @@ export default function MenuCard({ item, featured = false }) {
             </div>
           </div>
         </div>
+
+        <span className="mx-4 mb-4 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+          View details <ArrowRight className="size-4" />
+        </span>
       </Link>
     </article>
   );

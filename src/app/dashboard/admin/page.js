@@ -5,14 +5,16 @@ import Link from "next/link";
 import {
   CheckCircle2,
   ClipboardList,
-  DollarSign,
   ListChecks,
   Receipt,
+  Store,
   Users,
+  UtensilsCrossed,
 } from "lucide-react";
 import { getAdminOverview } from "@/lib/api";
 import { formatDate, formatPrice } from "@/lib/format";
 import { DashboardHeading, EmptyState, Panel, StatCard } from "@/components/dashboard/ui";
+import { BarBreakdown, DonutBreakdown } from "@/components/dashboard/charts";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -65,11 +67,71 @@ export default function AdminOverviewPage() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Customers" value={stats.customers || 0} icon={Users} tone="primary" hint={`${stats.vendors || 0} vendors`} />
-        <StatCard label="Pending items" value={stats.pendingItems || 0} icon={ListChecks} tone="amber" hint="Waiting for approval" />
-        <StatCard label="Total orders" value={stats.totalOrders || 0} icon={ClipboardList} tone="basil" hint={`${stats.pendingOrders || 0} pending`} />
-        <StatCard label="Revenue" value={formatPrice((stats.orderRevenue || 0) + (stats.subscriptionRevenue || 0))} icon={DollarSign} tone="plain" hint="Orders + subscriptions" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard
+          label="Total users"
+          value={stats.totalUsers || 0}
+          icon={Users}
+          tone="primary"
+          hint={`${stats.customers || 0} customers · ${stats.vendors || 0} vendors`}
+        />
+        <StatCard
+          label="Vendors"
+          value={stats.vendors || 0}
+          icon={Store}
+          tone="basil"
+          hint={`${stats.blockedUsers || 0} blocked accounts`}
+        />
+        <StatCard
+          label="Customers"
+          value={stats.customers || 0}
+          icon={Users}
+          tone="plain"
+          hint="Registered eaters"
+        />
+        <StatCard
+          label="Menu items"
+          value={stats.totalItems || 0}
+          icon={UtensilsCrossed}
+          tone="amber"
+          hint={`${stats.pendingItems || 0} pending approval`}
+        />
+        <StatCard
+          label="Orders"
+          value={stats.totalOrders || 0}
+          icon={ClipboardList}
+          tone="plain"
+          hint={`${stats.pendingOrders || 0} pending`}
+        />
+        <StatCard
+          label="Transactions"
+          value={stats.totalTransactions || 0}
+          icon={Receipt}
+          tone="basil"
+          hint={`${formatPrice(stats.subscriptionRevenue || 0)} subscription revenue`}
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <DonutBreakdown
+          title="Users by role"
+          description="How the PizzaHub community splits up."
+          data={[
+            { name: "Customers", value: stats.customers || 0 },
+            { name: "Vendors", value: stats.vendors || 0 },
+            { name: "Admins", value: stats.admins || 0 },
+          ]}
+        />
+        <BarBreakdown
+          title="Orders by status"
+          description="Every order grouped by where it stands."
+          data={[
+            { name: "Pending", value: stats.pendingOrders || 0 },
+            { name: "Accepted", value: stats.acceptedOrders || 0 },
+            { name: "Rejected", value: stats.rejectedOrders || 0 },
+            { name: "Cancelled", value: stats.cancelledOrders || 0 },
+          ]}
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

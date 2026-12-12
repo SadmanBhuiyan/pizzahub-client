@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { getMenu } from "@/lib/api";
 import { CATEGORIES } from "@/lib/constants";
 import MenuCard from "@/components/menu/menu-card";
@@ -20,6 +20,7 @@ export default function MenuPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [location, setLocation] = useState("All");
   const [sort, setSort] = useState("popular");
 
   useEffect(() => {
@@ -41,17 +42,22 @@ export default function MenuPage() {
     };
   }, []);
 
+  const locations = useMemo(() => {
+    return [...new Set(items.map((item) => item.location).filter(Boolean))].sort();
+  }, [items]);
+
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
 
     let list = items.filter((item) => {
       const matchesCategory = category === "All" || item.category === category;
+      const matchesLocation = location === "All" || item.location === location;
       const matchesSearch =
         !term ||
         item.name.toLowerCase().includes(term) ||
         item.vendorName.toLowerCase().includes(term) ||
         item.description.toLowerCase().includes(term);
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesLocation && matchesSearch;
     });
 
     list = [...list].sort((a, b) => {
@@ -62,7 +68,7 @@ export default function MenuPage() {
     });
 
     return list;
-  }, [items, category, search, sort]);
+  }, [items, category, location, search, sort]);
 
   return (
     <div className="page-shell py-10 lg:py-14">
@@ -90,7 +96,22 @@ export default function MenuPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <MapPin className="size-4 text-ink-soft" />
+            <select
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              aria-label="Filter by location"
+              className="h-11 rounded-xl border border-border bg-surface px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="All">All locations</option>
+              {locations.map((entry) => (
+                <option key={entry} value={entry}>
+                  {entry}
+                </option>
+              ))}
+            </select>
+
             <SlidersHorizontal className="size-4 text-ink-soft" />
             <select
               value={sort}
@@ -130,14 +151,16 @@ export default function MenuPage() {
           <span className="font-bold text-ink">{filtered.length}</span>{" "}
           {filtered.length === 1 ? "pizza" : "pizzas"} found
           {category !== "All" ? ` in ${category}` : ""}
+          {location !== "All" ? ` near ${location}` : ""}
         </p>
-        {(search || category !== "All" || sort !== "popular") && !loading && (
+        {(search || category !== "All" || location !== "All" || sort !== "popular") && !loading && (
           <button
             type="button"
             className="text-sm font-semibold text-primary hover:underline"
             onClick={() => {
               setSearch("");
               setCategory("All");
+              setLocation("All");
               setSort("popular");
             }}
           >

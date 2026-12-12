@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Loader2, Save } from "lucide-react";
+import { ImagePlus, Loader2, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { createMenuItem, updateMenuItem, uploadImage } from "@/lib/api";
 import { CATEGORIES, FALLBACK_IMAGE } from "@/lib/constants";
@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 export default function MenuItemForm({ initial = null, mode = "create" }) {
   const router = useRouter();
   const fileRef = useRef(null);
+  const galleryRef = useRef(null);
 
   const [name, setName] = useState(initial?.name || "");
   const [description, setDescription] = useState(initial?.description || "");
@@ -24,7 +25,11 @@ export default function MenuItemForm({ initial = null, mode = "create" }) {
     initial?.category || CATEGORIES[0]
   );
   const [price, setPrice] = useState(initial?.price ? String(initial.price) : "");
+  const [location, setLocation] = useState(initial?.location || "");
   const [image, setImage] = useState(initial?.image || "");
+  const [gallery, setGallery] = useState(
+    (initial?.images || []).filter((entry) => entry && entry !== initial?.image)
+  );
   const [isVegetarian, setIsVegetarian] = useState(
     Boolean(initial?.isVegetarian)
   );
@@ -32,6 +37,7 @@ export default function MenuItemForm({ initial = null, mode = "create" }) {
     (initial?.ingredients || []).join(", ")
   );
   const [uploading, setUploading] = useState(false);
+  const [galleryUploading, setGalleryUploading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,6 +59,41 @@ export default function MenuItemForm({ initial = null, mode = "create" }) {
     }
   };
 
+  const addGalleryUrls = (urls) => {
+    setGallery((current) =>
+      [...new Set([...current, ...urls].map((entry) => entry.trim()).filter(Boolean))].slice(
+        0,
+        4
+      )
+    );
+  };
+
+  const handleGalleryUpload = async (event) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+
+    setGalleryUploading(true);
+
+    try {
+      const uploaded = [];
+      for (const file of files.slice(0, 4 - gallery.length)) {
+        const data = await uploadImage(file);
+        uploaded.push(data.url);
+      }
+      addGalleryUrls(uploaded);
+      if (uploaded.length) toast.success("Gallery image uploaded");
+    } catch (uploadError) {
+      toast.error(uploadError.message);
+    } finally {
+      setGalleryUploading(false);
+      if (galleryRef.current) galleryRef.current.value = "";
+    }
+  };
+
+  const removeGalleryImage = (url) => {
+    setGallery((current) => current.filter((entry) => entry !== url));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -63,6 +104,10 @@ export default function MenuItemForm({ initial = null, mode = "create" }) {
 
     if (description.trim().length < 10) {
       return setError("Description must be at least 10 characters");
+    }
+
+    if (location.trim().length < 2) {
+      return setError("Please add the area or city this item is available in");
     }
 
     if (!Number(price) || Number(price) < 1) {
@@ -78,7 +123,9 @@ export default function MenuItemForm({ initial = null, mode = "create" }) {
       description: description.trim(),
       category,
       price: Number(price),
+      location: location.trim(),
       image,
+      images: gallery,
       isVegetarian,
       ingredients: ingredients
         .split(",")
@@ -183,6 +230,22 @@ export default function MenuItemForm({ initial = null, mode = "create" }) {
             </div>
 
             <div>
+              <Label htmlFor="location" className="mb-1.5">
+                Location
+              </Label>
+              <Input
+                id="location"
+                className="h-11"
+                placeholder="Dhanmondi, Dhaka"
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
+              />
+              <p className="mt-1 text-xs text-ink-soft">
+                The area or city customers can order this item from.
+              </p>
+            </div>
+
+            <div>
               <Label htmlFor="ingredients" className="mb-1.5">
                 Ingredients
               </Label>
@@ -263,6 +326,67 @@ export default function MenuItemForm({ initial = null, mode = "create" }) {
               onChange={(event) => setImage(event.target.value)}
             />
           </div>
+        </div>
+
+        <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/8">
+          <h2 className="font-display text-lg font-semibold">Gallery</h2>
+          <p className="mt-1 text-xs text-ink-soft">
+            Optional extra photos beyond the main image (up to 4).
+          </p>
+
+          {gallery.length > 0 && (
+            <ul className="mt-3 grid grid-cols-2 gap-2">
+              {gallery.map((url) => (
+                <li
+                  key={url}
+                  className="group relative aspect-square overflow-hidden rounded-lg ring-1 ring-border"
+                >
+                  <Image
+                    src={url}
+                    alt="Gallery preview"
+                    fill
+                    sizes="180px"
+                    className="object-cover"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Remove gallery image"
+                    onClick={() => removeGalleryImage(url)}
+                    className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <input
+            ref={galleryRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={handleGalleryUpload}
+          />
+
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 w-full"
+            disabled={galleryUploading || gallery.length >= 4}
+            onClick={() => galleryRef.current?.click()}
+          >
+            {galleryUploading ? (
+              <>
+                <Loader2 className="animate-spin" /> Uploading...
+              </>
+            ) : (
+              <>
+                <ImagePlus /> Add gallery images
+              </>
+            )}
+          </Button>
         </div>
 
         <div className="space-y-2 rounded-2xl bg-card p-5 ring-1 ring-foreground/8">

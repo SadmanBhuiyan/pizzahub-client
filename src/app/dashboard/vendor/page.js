@@ -13,6 +13,7 @@ import {
 import { getVendorOverview } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { DashboardHeading, EmptyState, Panel, StatCard } from "@/components/dashboard/ui";
+import { BarBreakdown, DonutBreakdown } from "@/components/dashboard/charts";
 import OrderRow from "@/components/dashboard/order-row";
 import { buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -74,6 +75,35 @@ export default function VendorOverviewPage() {
         <StatCard label="Pending orders" value={stats.pendingOrders || 0} icon={ClipboardList} tone="amber" hint="Waiting for your decision" />
         <StatCard label="Accepted orders" value={stats.acceptedOrders || 0} icon={CheckCircle2} tone="basil" />
         <StatCard label="Revenue" value={`$${(stats.totalRevenue || 0).toFixed(2)}`} icon={DollarSign} tone="plain" hint="From accepted orders" />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <BarBreakdown
+          title="Orders by status"
+          description="Track how customers respond to your kitchen."
+          data={[
+            { name: "Pending", value: stats.pendingOrders || 0 },
+            { name: "Accepted", value: stats.acceptedOrders || 0 },
+            { name: "Rejected", value: stats.rejectedOrders || 0 },
+          ]}
+        />
+        <DonutBreakdown
+          title="Menu health"
+          description="How your menu items are distributed."
+          data={[
+            { name: "Active", value: stats.activeItems || 0 },
+            { name: "Pending", value: stats.pendingItems || 0 },
+            {
+              name: "Other",
+              value: Math.max(
+                (stats.totalItems || 0) -
+                  (stats.activeItems || 0) -
+                  (stats.pendingItems || 0),
+                0
+              ),
+            },
+          ]}
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
