@@ -7,7 +7,7 @@ import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { validateEmail, requireFields } from "@/lib/validation";
-import { roleHome, safeNextPath } from "@/lib/roles";
+import { safeNextPath } from "@/lib/roles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,7 +29,7 @@ export default function SignInForm() {
   // including when they navigate back to it.
   useEffect(() => {
     if (isPending || !session?.user) return;
-    router.replace(next || roleHome(session.user.role));
+    router.replace(next || "/");
   }, [isPending, session, next, router]);
 
   const handleSubmit = async (event) => {
@@ -44,7 +44,7 @@ export default function SignInForm() {
     }
 
     setLoading(true);
-    const { data, error: authError } = await authClient.signIn.email({
+    const { error: authError } = await authClient.signIn.email({
       email: email.trim(),
       password,
     });
@@ -59,7 +59,7 @@ export default function SignInForm() {
     }
 
     toast.success("Welcome back to PizzaHub!");
-    const destination = next || roleHome(data?.user?.role);
+    const destination = next || "/";
     router.push(destination);
   };
 

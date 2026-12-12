@@ -12,7 +12,7 @@ export default function GoogleButton({ label = "Continue with Google" }) {
     setLoading(true);
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: `${window.location.origin}/dashboard`,
+      callbackURL: `${window.location.origin}/`,
     });
 
     if (error) {
