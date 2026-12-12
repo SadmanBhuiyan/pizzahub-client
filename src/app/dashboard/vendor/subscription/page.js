@@ -190,7 +190,7 @@ export default function SubscriptionPage() {
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                 2
               </span>
-              Stripe sends a verified webhook to our server.
+              Stripe confirms the payment and our server verifies the session.
             </li>
             <li className="flex gap-2">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
@@ -208,8 +208,8 @@ export default function SubscriptionPage() {
           <div className="flex items-start gap-3 rounded-xl bg-basil-soft p-4 text-basil">
             <ShieldCheck className="mt-0.5 size-5 shrink-0" />
             <p className="text-sm">
-              Payments are processed by Stripe. Your subscription activates only
-              after the Stripe webhook confirms the payment.
+              Payments are processed by Stripe. Your subscription unlocks only
+              after our server verifies the completed payment with Stripe.
             </p>
           </div>
           <p className="mt-4 text-xs text-ink-soft">
