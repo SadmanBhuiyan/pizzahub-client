@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { getWishlist } from "@/lib/api";
+import { useWishlist } from "@/lib/wishlist-context";
 import { DashboardHeading, EmptyState } from "@/components/dashboard/ui";
 import MenuCard from "@/components/menu/menu-card";
 import MenuGridSkeleton from "@/components/menu/menu-grid-skeleton";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function WishlistPage() {
+  const { ids, loading: wishlistLoading } = useWishlist();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -41,7 +43,7 @@ export default function WishlistPage() {
         description="Your favourite pizzas live here. Tap the heart again to remove one."
       />
 
-      {loading ? (
+      {loading || wishlistLoading ? (
         <MenuGridSkeleton count={3} />
       ) : error ? (
         <EmptyState
@@ -49,7 +51,7 @@ export default function WishlistPage() {
           description={error}
           icon={Heart}
         />
-      ) : items.length === 0 ? (
+      ) : items.filter((item) => ids.includes(item._id)).length === 0 ? (
         <EmptyState
           title="Your wishlist is empty"
           description="Tap the heart on any pizza to save it here for later."
@@ -58,9 +60,11 @@ export default function WishlistPage() {
         />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {items.map((item) => (
-            <MenuCard key={item._id} item={item} />
-          ))}
+          {items
+            .filter((item) => ids.includes(item._id))
+            .map((item) => (
+              <MenuCard key={item._id} item={item} />
+            ))}
         </div>
       )}
     </div>

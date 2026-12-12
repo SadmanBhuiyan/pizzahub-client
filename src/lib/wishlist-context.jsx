@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { getWishlist, toggleWishlist } from "@/lib/api";
@@ -10,63 +17,77 @@ const WishlistContext = createContext(null);
 export function WishlistProvider({ children }) {
   const { data: session } = authClient.useSession();
   const user = session?.user;
-  const [ids, setIds] = useState([]);
+  const userId = user?.role === "customer" ? user.id : null;
+
+  // Keep the saved ids together with the account they belong to. When the
+  // signed-in account changes, stale ids are ignored until the new fetch
+  // resolves, so the previous user's wishlist never flashes on screen.
+  const [state, setState] = useState({ userId: null, ids: [] });
   const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
-    let active = true;
+    if (!userId) return;
 
-    if (!user || user.role !== "customer") {
-      setIds([]);
-      return;
-    }
+    let active = true;
 
     getWishlist()
       .then((data) => {
-        if (active) setIds(data.wishlist || []);
+        if (active) setState({ userId, ids: data.wishlist || [] });
       })
       .catch(() => {
-        if (active) setIds([]);
+        if (active) setState({ userId, ids: [] });
       });
 
     return () => {
       active = false;
     };
-  }, [user?.id, user?.role]);
+  }, [userId]);
 
-  const isWishlisted = (itemId) => ids.includes(itemId);
+  const ids = useMemo(
+    () => (state.userId === userId ? state.ids : []),
+    [state, userId]
+  );
+  const loading = Boolean(userId) && state.userId !== userId;
 
-  const toggle = async (itemId, itemName) => {
-    if (!user) {
-      toast.error("Please sign in to save pizzas to your wishlist.");
-      return;
-    }
+  const isWishlisted = useCallback(
+    (itemId) => ids.includes(itemId),
+    [ids]
+  );
 
-    if (user.role !== "customer") {
-      toast.error("Only customer accounts can use the wishlist.");
-      return;
-    }
+  const toggle = useCallback(
+    async (itemId, itemName) => {
+      if (!user) {
+        toast.error("Please sign in to save pizzas to your wishlist.");
+        return;
+      }
 
-    setBusyId(itemId);
-    try {
-      const data = await toggleWishlist(itemId);
-      setIds(data.wishlist || []);
-      const saved = (data.wishlist || []).includes(itemId);
-      toast.success(
-        saved
-          ? `${itemName || "Pizza"} added to your wishlist`
-          : `${itemName || "Pizza"} removed from your wishlist`
-      );
-    } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setBusyId(null);
-    }
-  };
+      if (user.role !== "customer") {
+        toast.error("Only customer accounts can use the wishlist.");
+        return;
+      }
+
+      setBusyId(itemId);
+      try {
+        const data = await toggleWishlist(itemId);
+        setState({ userId, ids: data.wishlist || [] });
+        const saved = (data.wishlist || []).includes(itemId);
+        toast.success(
+          saved
+            ? `${itemName || "Pizza"} added to your wishlist`
+            : `${itemName || "Pizza"} removed from your wishlist`
+        );
+      } catch (error) {
+        toast.error(error.message);
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [user, userId]
+  );
 
   const value = useMemo(
-    () => ({ ids, isWishlisted, toggle, busyId }),
-    [ids, busyId]
+    () => ({ ids, isWishlisted, toggle, busyId, loading }),
+    [ids, isWishlisted, toggle, busyId, loading]
   );
 
   return (

@@ -61,8 +61,10 @@ function DropdownMenuLabel({
   inset,
   ...props
 }) {
+  // Base UI's GroupLabel must live inside a Menu.Group. A menu label is often
+  // used on its own, so render a plain element like Radix does.
   return (
-    <MenuPrimitive.GroupLabel
+    <div
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(

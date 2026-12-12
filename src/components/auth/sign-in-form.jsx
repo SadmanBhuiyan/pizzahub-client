@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { validateEmail, requireFields } from "@/lib/validation";
-import { roleHome } from "@/lib/roles";
+import { roleHome, safeNextPath } from "@/lib/roles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,13 +16,21 @@ import GoogleButton from "@/components/auth/google-button";
 export default function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next");
+  const next = safeNextPath(searchParams.get("next"));
+  const { data: session, isPending } = authClient.useSession();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Someone who is already signed in should never sit on the login form,
+  // including when they navigate back to it.
+  useEffect(() => {
+    if (isPending || !session?.user) return;
+    router.replace(next || roleHome(session.user.role));
+  }, [isPending, session, next, router]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -53,7 +61,6 @@ export default function SignInForm() {
     toast.success("Welcome back to PizzaHub!");
     const destination = next || roleHome(data?.user?.role);
     router.push(destination);
-    router.refresh();
   };
 
   return (

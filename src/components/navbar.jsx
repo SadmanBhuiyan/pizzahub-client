@@ -26,6 +26,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const user = session?.user;
 
   const links = [{ href: "/", label: "Home" }, { href: "/menu", label: "Browse Menu" }];
@@ -39,11 +40,18 @@ export default function Navbar() {
   }
 
   const handleSignOut = async () => {
-    await authClient.signOut();
+    setSigningOut(true);
+    const { error } = await authClient.signOut();
+
+    if (error) {
+      setSigningOut(false);
+      toast.error(error.message || "We could not sign you out. Please try again.");
+      return;
+    }
+
     toast.success("You have been logged out");
     setMobileOpen(false);
     router.push("/");
-    router.refresh();
   };
 
   const isActive = (href) =>
@@ -110,8 +118,12 @@ export default function Navbar() {
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onClick={handleSignOut}>
-                  <LogOut /> Logout
+                <DropdownMenuItem
+                  variant="destructive"
+                  disabled={signingOut}
+                  onClick={handleSignOut}
+                >
+                  <LogOut /> {signingOut ? "Logging out..." : "Logout"}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -165,22 +177,40 @@ export default function Navbar() {
 
           <div className="mt-4 border-t border-border pt-4">
             {user ? (
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <Avatar className="size-9">
-                    <AvatarImage src={user.image || ""} alt={user.name} />
-                    <AvatarFallback className="bg-basil-soft text-basil">
-                      {initials(user.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{user.name}</p>
-                    <p className="truncate text-xs text-ink-soft">{user.email}</p>
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="size-9">
+                      <AvatarImage src={user.image || ""} alt={user.name} />
+                      <AvatarFallback className="bg-basil-soft text-basil">
+                        {initials(user.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{user.name}</p>
+                      <p className="truncate text-xs text-ink-soft">{user.email}</p>
+                    </div>
                   </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={signingOut}
+                    onClick={handleSignOut}
+                  >
+                    {signingOut ? "Logging out..." : "Logout"}
+                  </Button>
                 </div>
-                <Button variant="outline" size="sm" onClick={handleSignOut}>
-                  Logout
-                </Button>
+                <Link
+                  href="/dashboard/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "mt-3 w-full",
+                  })}
+                >
+                  <Settings /> Profile settings
+                </Link>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">

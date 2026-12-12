@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, Store, UserRound, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { validateEmail, validatePassword, requireFields } from "@/lib/validation";
-import { roleHome } from "@/lib/roles";
+import { roleHome, safeNextPath } from "@/lib/roles";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,8 +16,9 @@ import GoogleButton from "@/components/auth/google-button";
 export default function SignUpForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next");
+  const next = safeNextPath(searchParams.get("next"));
   const initialRole = searchParams.get("role") === "vendor" ? "vendor" : "customer";
+  const { data: session, isPending } = authClient.useSession();
 
   const [role, setRole] = useState(initialRole);
   const [name, setName] = useState("");
@@ -29,6 +30,12 @@ export default function SignUpForm() {
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Already signed-in visitors skip the sign-up form.
+  useEffect(() => {
+    if (isPending || !session?.user) return;
+    router.replace(next || roleHome(session.user.role));
+  }, [isPending, session, next, router]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -79,7 +86,6 @@ export default function SignUpForm() {
     );
 
     router.push(next || roleHome(data?.user?.role || role));
-    router.refresh();
   };
 
   return (

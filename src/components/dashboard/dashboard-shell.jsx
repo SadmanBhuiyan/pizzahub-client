@@ -29,6 +29,14 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import Logo from "@/components/logo";
 import ThemeToggle from "@/components/theme-toggle";
 
@@ -69,9 +77,10 @@ export default function DashboardShell({ children }) {
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
-    if (isPending) return;
+    if (isPending || signingOut) return;
 
     if (!user) {
       router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
@@ -86,17 +95,22 @@ export default function DashboardShell({ children }) {
     ) {
       router.replace(roleHome(user.role));
     }
-  }, [isPending, user, pathname, router]);
+  }, [isPending, user, pathname, router, signingOut]);
 
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+  const closeMobileNav = () => setMobileOpen(false);
 
   const handleSignOut = async () => {
-    await authClient.signOut();
+    setSigningOut(true);
+    const { error } = await authClient.signOut();
+
+    if (error) {
+      setSigningOut(false);
+      toast.error(error.message || "We could not sign you out. Please try again.");
+      return;
+    }
+
     toast.success("You have been logged out");
     router.push("/");
-    router.refresh();
   };
 
   if (isPending || !user) {
@@ -160,6 +174,7 @@ export default function DashboardShell({ children }) {
           <Link
             key={link.href}
             href={link.href}
+            onClick={closeMobileNav}
             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
               isActive(pathname, link.href)
                 ? "bg-primary text-primary-foreground"
@@ -175,16 +190,18 @@ export default function DashboardShell({ children }) {
       <div className="space-y-1 border-t border-white/10 p-3">
         <Link
           href="/"
+          onClick={closeMobileNav}
           className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/65 transition hover:bg-white/10 hover:text-white"
         >
           <Store className="size-4" /> Back to store
         </Link>
         <button
           type="button"
+          disabled={signingOut}
           onClick={handleSignOut}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/65 transition hover:bg-red-500/15 hover:text-red-300"
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-white/65 transition hover:bg-red-500/15 hover:text-red-300 disabled:opacity-60"
         >
-          <LogOut className="size-4" /> Log out
+          <LogOut className="size-4" /> {signingOut ? "Logging out..." : "Log out"}
         </button>
       </div>
     </div>
@@ -236,12 +253,40 @@ export default function DashboardShell({ children }) {
             >
               View site
             </Link>
-            <Avatar className="ml-1 size-9">
-              <AvatarImage src={user.image || ""} alt={user.name} />
-              <AvatarFallback className="bg-basil-soft text-basil">
-                {initials(user.name)}
-              </AvatarFallback>
-            </Avatar>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                aria-label="Open profile menu"
+                className="ml-1 rounded-full outline-none ring-offset-2 focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Avatar className="size-9">
+                  <AvatarImage src={user.image || ""} alt={user.name} />
+                  <AvatarFallback className="bg-basil-soft text-basil">
+                    {initials(user.name)}
+                  </AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <span className="block truncate text-sm font-semibold text-ink">
+                    {user.name}
+                  </span>
+                  <span className="block truncate text-xs font-normal text-ink-soft">
+                    {user.email}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
+                  <Settings /> Profile settings
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant="destructive"
+                  disabled={signingOut}
+                  onClick={handleSignOut}
+                >
+                  <LogOut /> {signingOut ? "Logging out..." : "Log out"}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
 

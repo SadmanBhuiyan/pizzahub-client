@@ -53,8 +53,14 @@ export default function PaymentSuccessCard() {
         setStatus(data);
         setChecking(false);
 
+        // A session that is still open or already expired can never become a
+        // paid one from this page, so stop polling and show the final result.
+        const abandoned =
+          verified?.success === false &&
+          (verified.status === "open" || verified.status === "expired");
+
         // Stripe webhooks can take a few seconds, so check again shortly.
-        if (data.plan !== "premium" && attempts < 5) {
+        if (!abandoned && data.plan !== "premium" && attempts < 5) {
           timer = setTimeout(() => setAttempts((value) => value + 1), 3000);
         }
       } catch (requestError) {
@@ -76,8 +82,13 @@ export default function PaymentSuccessCard() {
   const missingSession = !sessionId;
   const premium = status?.plan === "premium" || verification?.plan === "premium";
   const paid = verification?.success === true;
+  const abandoned =
+    verification?.success === false &&
+    (verification.status === "open" || verification.status === "expired");
   const waiting =
-    !missingSession && (checking || (!premium && !error && attempts < 5));
+    !missingSession &&
+    !abandoned &&
+    (checking || (!premium && !error && attempts < 5));
 
   return (
     <div className="rounded-3xl bg-card p-8 text-center ring-1 ring-foreground/8 sm:p-10">
