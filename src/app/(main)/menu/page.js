@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { getMenu } from "@/lib/api";
 import { CATEGORIES } from "@/lib/constants";
@@ -16,10 +17,29 @@ const sortOptions = [
 ];
 
 export default function MenuPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="page-shell py-12">
+          <MenuGridSkeleton count={9} />
+        </div>
+      }
+    >
+      <MenuBrowser />
+    </Suspense>
+  );
+}
+
+function MenuBrowser() {
+  const searchParams = useSearchParams();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  // Category cards on the home page link here with ?category=...
+  const [category, setCategory] = useState(() => {
+    const fromUrl = searchParams.get("category");
+    return fromUrl && CATEGORIES.includes(fromUrl) ? fromUrl : "All";
+  });
   const [location, setLocation] = useState("All");
   const [sort, setSort] = useState("popular");
 

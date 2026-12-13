@@ -23,7 +23,7 @@ export default function MenuShowcase({ items, loading }) {
     <section className="page-shell py-16 lg:py-20">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow text-primary">Fresh out of the oven</p>
+          <p className="eyebrow text-primary">Featured menu items</p>
           <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">
             Find your flavour
           </h2>

@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { getMenu } from "@/lib/api";
 import Hero from "@/components/home/hero";
 import MenuShowcase from "@/components/home/menu-showcase";
+import PizzaCategories from "@/components/home/pizza-categories";
 import PremiumStrip from "@/components/home/premium-strip";
+import WhyChoose from "@/components/home/why-choose";
 import HowItWorks from "@/components/home/how-it-works";
 import VendorCta from "@/components/home/vendor-cta";
 import Testimonials from "@/components/home/testimonials";
@@ -38,7 +40,9 @@ export default function HomePage() {
     <>
       <Hero />
       <MenuShowcase items={items} loading={loading} />
+      <PizzaCategories />
       <PremiumStrip items={premiumItems} />
+      <WhyChoose />
       <HowItWorks />
       <VendorCta />
       <Testimonials />
