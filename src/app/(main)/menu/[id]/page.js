@@ -121,7 +121,7 @@ export default function ItemDetailsPage() {
     );
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (goToCheckout = false) => {
     if (!item) return;
 
     if (!user || user.role !== "customer") {
@@ -151,6 +151,8 @@ export default function ItemDetailsPage() {
     });
 
     toast.success(`${quantity} × ${item.name} added to your tray`);
+
+    if (goToCheckout) router.push("/checkout");
   };
 
   if (isPending || (loading && !item && !error)) {
@@ -462,12 +464,21 @@ export default function ItemDetailsPage() {
             </div>
 
             {canOrder ? (
-              <Button
-                className="mt-4 h-12 w-full text-base"
-                onClick={handleAddToCart}
-              >
-                <ShoppingBag /> Add to cart
-              </Button>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                <Button
+                  variant="outline"
+                  className="h-12 text-base"
+                  onClick={() => handleAddToCart()}
+                >
+                  <ShoppingBag /> Add to cart
+                </Button>
+                <Button
+                  className="h-12 text-base"
+                  onClick={() => handleAddToCart(true)}
+                >
+                  Order now
+                </Button>
+              </div>
             ) : (
               <div className="mt-4 rounded-xl bg-surface-low p-3 text-center text-sm">
                 <p className="font-semibold">Only customers can place orders.</p>
