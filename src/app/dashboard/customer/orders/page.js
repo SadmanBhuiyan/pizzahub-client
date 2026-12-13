@@ -6,6 +6,7 @@ import { ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { cancelOrder, getCustomerOrders } from "@/lib/api";
 import { DashboardHeading, EmptyState } from "@/components/dashboard/ui";
+import ConfirmDialog from "@/components/dashboard/confirm-dialog";
 import OrderRow from "@/components/dashboard/order-row";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,8 +41,6 @@ export default function CustomerOrdersPage() {
   );
 
   const handleCancel = async (order) => {
-    if (!window.confirm(`Cancel your order for ${order.itemName}?`)) return;
-
     setCancelling(order._id);
 
     try {
@@ -119,14 +118,22 @@ export default function CustomerOrdersPage() {
           {filtered.map((order) => (
             <OrderRow key={order._id} order={order}>
               {order.status === "pending" && (
-                <Button
-                  variant="outline"
-                  size="xs"
-                  disabled={cancelling === order._id}
-                  onClick={() => handleCancel(order)}
-                >
-                  {cancelling === order._id ? "Cancelling..." : "Cancel"}
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      disabled={cancelling === order._id}
+                    >
+                      {cancelling === order._id ? "Cancelling..." : "Cancel"}
+                    </Button>
+                  }
+                  title="Cancel this order?"
+                  description={`Your order for ${order.itemName} will be cancelled. This cannot be undone, but you can place a new order.`}
+                  confirmLabel="Cancel order"
+                  cancelLabel="Keep order"
+                  onConfirm={() => handleCancel(order)}
+                />
               )}
             </OrderRow>
           ))}

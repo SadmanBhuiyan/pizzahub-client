@@ -7,6 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { getAdminUsers, setUserBlocked } from "@/lib/api";
 import { formatDate, initials } from "@/lib/format";
 import { DashboardHeading, EmptyState } from "@/components/dashboard/ui";
+import ConfirmDialog from "@/components/dashboard/confirm-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,9 +54,6 @@ export default function AdminUsersPage() {
 
   const handleBlock = async (user) => {
     const nextValue = !user.isBlocked;
-    const verb = nextValue ? "block" : "unblock";
-
-    if (!window.confirm(`Are you sure you want to ${verb} ${user.name}?`)) return;
 
     setBusyId(user._id);
 
@@ -184,15 +182,27 @@ export default function AdminUsersPage() {
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button
-                        variant={user.isBlocked ? "outline" : "ghost"}
-                        size="xs"
-                        disabled={isSelf || isAdmin || busyId === user._id}
-                        onClick={() => handleBlock(user)}
-                      >
-                        <Ban className="size-3.5" />
-                        {user.isBlocked ? "Unblock" : "Block"}
-                      </Button>
+                      <ConfirmDialog
+                        trigger={
+                          <Button
+                            variant={user.isBlocked ? "outline" : "ghost"}
+                            size="xs"
+                            disabled={isSelf || isAdmin || busyId === user._id}
+                          >
+                            <Ban className="size-3.5" />
+                            {user.isBlocked ? "Unblock" : "Block"}
+                          </Button>
+                        }
+                        title={`${user.isBlocked ? "Unblock" : "Block"} ${user.name}?`}
+                        description={
+                          user.isBlocked
+                            ? `${user.name} will be able to sign in and use PizzaHub again.`
+                            : `${user.name} will be signed out and cannot use protected features until unblocked.`
+                        }
+                        confirmLabel={user.isBlocked ? "Unblock" : "Block"}
+                        destructive={!user.isBlocked}
+                        onConfirm={() => handleBlock(user)}
+                      />
                     </TableCell>
                   </TableRow>
                 );

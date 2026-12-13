@@ -12,6 +12,7 @@ import {
 import { FALLBACK_IMAGE } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
 import { DashboardHeading, EmptyState, StatusBadge } from "@/components/dashboard/ui";
+import ConfirmDialog from "@/components/dashboard/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,8 +66,6 @@ export default function AdminMenuPage() {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Delete ${item.name} permanently?`)) return;
-
     setBusyId(item._id);
 
     try {
@@ -198,15 +197,22 @@ export default function AdminMenuPage() {
                     Set inactive
                   </Button>
                 )}
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Delete ${item.name}`}
-                  disabled={busyId === item._id}
-                  onClick={() => handleDelete(item)}
-                >
-                  <Trash2 className="text-destructive" />
-                </Button>
+                <ConfirmDialog
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Delete ${item.name}`}
+                      disabled={busyId === item._id}
+                    >
+                      <Trash2 className="text-destructive" />
+                    </Button>
+                  }
+                  title={`Delete ${item.name}?`}
+                  description="This removes the item permanently. Vendors can resubmit it later if needed."
+                  confirmLabel="Delete item"
+                  onConfirm={() => handleDelete(item)}
+                />
               </div>
             </div>
           ))}

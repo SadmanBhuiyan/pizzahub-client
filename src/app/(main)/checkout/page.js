@@ -49,16 +49,23 @@ export default function CheckoutPage() {
     event.preventDefault();
     setError("");
 
+    const fail = (message) => {
+      setError(message);
+      toast.error(message);
+      // The alert sits above the form, so bring it into view on small screens.
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
     if (!deliveryDate) {
-      return setError("Please choose a delivery date");
+      return fail("Please choose a delivery date");
     }
 
     if (deliveryDate < todayInput()) {
-      return setError("Delivery date cannot be in the past");
+      return fail("Delivery date cannot be in the past");
     }
 
     if (deliveryAddress.trim().length < 10) {
-      return setError("Please enter a full delivery address");
+      return fail("Please enter a full delivery address (at least 10 characters)");
     }
 
     setLoading(true);
@@ -81,7 +88,10 @@ export default function CheckoutPage() {
       toast.success(data.message || "Order placed successfully!");
       router.push("/dashboard/customer/orders?placed=1");
     } catch (requestError) {
-      setError(requestError.message);
+      const message =
+        requestError.message ||
+        "We could not place your order. Please try again.";
+      fail(message);
       setLoading(false);
     }
   };
