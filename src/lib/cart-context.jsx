@@ -25,37 +25,53 @@ export function CartProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, ready]);
 
+  // Write immediately as well: navigation right after an action can unmount
+  // this provider before the effect above runs.
+  const persist = (next) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Storage can be unavailable in private mode; the in-memory cart still works.
+    }
+  };
+
   const addItem = (line) => {
-    setItems((current) => {
-      const existing = current.find((item) => item.cartKey === line.cartKey);
-      if (existing) {
-        return current.map((item) =>
+    const existing = items.find((item) => item.cartKey === line.cartKey);
+    const next = existing
+      ? items.map((item) =>
           item.cartKey === line.cartKey
             ? { ...item, quantity: item.quantity + line.quantity }
             : item
-        );
-      }
-      return [...current, line];
-    });
+        )
+      : [...items, line];
+
+    setItems(next);
+    persist(next);
     setIsOpen(true);
   };
 
   const updateQuantity = (cartKey, quantity) => {
-    if (quantity < 1) {
-      setItems((current) => current.filter((item) => item.cartKey !== cartKey));
-      return;
-    }
-    setItems((current) =>
-      current.map((item) =>
-        item.cartKey === cartKey ? { ...item, quantity } : item
-      )
-    );
+    const next =
+      quantity < 1
+        ? items.filter((item) => item.cartKey !== cartKey)
+        : items.map((item) =>
+            item.cartKey === cartKey ? { ...item, quantity } : item
+          );
+
+    setItems(next);
+    persist(next);
   };
 
-  const removeItem = (cartKey) =>
-    setItems((current) => current.filter((item) => item.cartKey !== cartKey));
+  const removeItem = (cartKey) => {
+    const next = items.filter((item) => item.cartKey !== cartKey);
+    setItems(next);
+    persist(next);
+  };
 
-  const clearCart = () => setItems([]);
+  const clearCart = () => {
+    setItems([]);
+    persist([]);
+  };
 
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce(

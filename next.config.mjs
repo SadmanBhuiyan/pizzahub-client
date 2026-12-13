@@ -17,6 +17,17 @@ const nextConfig = {
       { protocol: "http", hostname: "localhost" },
     ],
   },
+  // Keep one canonical production host so auth cookies and CORS stay consistent.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "pizzahub-teal.vercel.app" }],
+        destination: "https://pizzahub-sadman17.vercel.app/:path*",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
