@@ -41,7 +41,7 @@ export default function ItemDetailsPage() {
 
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
-  const { addItem } = useCart();
+  const { addItem, setIsOpen } = useCart();
   const { isWishlisted, toggle } = useWishlist();
 
   const [item, setItem] = useState(null);
@@ -152,7 +152,10 @@ export default function ItemDetailsPage() {
 
     toast.success(`${quantity} × ${item.name} added to your tray`);
 
-    if (goToCheckout) router.push("/checkout");
+    if (goToCheckout) {
+      setIsOpen(false);
+      router.push("/checkout");
+    }
   };
 
   if (isPending || (loading && !item && !error)) {
