@@ -4,8 +4,11 @@ A warm, modern pizza ordering front end built with the Next.js App Router. Local
 vendors list their pizzas, customers customize and order them, and admins keep
 the marketplace running.
 
-This is the client for **Assignment 9**. The API lives in a separate Express
-project: [pizzahub-server]
+## Links
+
+- Live site: https://pizzahub-sadman17.vercel.app/
+- Server API: https://pizzahub-server-3i8q5rhwq-sadman17.vercel.app/
+- Server repo: https://github.com/SadmanBhuiyan/pizzahub-server
 
 ## Features
 
@@ -116,17 +119,3 @@ src/
   lib/               auth, API client, cart, wishlist, formatting, validation
   proxy.js           route protection using the Better Auth session cookie
 ```
-
-## Links
-
-- Live site: _add the deployed Vercel URL here_
-- Server API: _add the deployed server URL here_
-- Client repo: _add the GitHub repository URL here_
-- Server repo: _add the GitHub repository URL here_
-
-## Notes
-
-- `.env` files are ignored by git. Only `.env.example` is committed.
-- The item details page is private: signed-out visitors are redirected to sign in.
-- Vendor Premium activates only after Stripe confirms payment through a verified
-  webhook.
