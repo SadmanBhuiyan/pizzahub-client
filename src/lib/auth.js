@@ -108,8 +108,15 @@ export const auth = betterAuth({
       },
     },
   },
-  trustedOrigins: [process.env.BETTER_AUTH_URL, process.env.NEXT_PUBLIC_APP_URL].filter(
-    Boolean
-  ),
+  // Vercel exposes the same app on a new *.vercel.app host for every
+  // deployment, so the alias alone is not enough. These patterns cover the
+  // canonical alias, the teal alias and any deployment/preview URL.
+  trustedOrigins: [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+    "http://localhost:3000",
+    "https://pizzahub-teal.vercel.app",
+    "https://pizzahub*-sadman17.vercel.app",
+  ].filter(Boolean),
   plugins: [jwt({ jwt: { expirationTime: "1h" } })],
 });
