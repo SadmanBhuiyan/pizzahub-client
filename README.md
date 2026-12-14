@@ -76,17 +76,7 @@ npm run dev               # http://localhost:8000
 
 Start this client first, then run `npm run seed` in the server project. The seed
 asks Better Auth to create the accounts, then adds menu items and sample orders.
-Default accounts:
 
-| Role     | Email                 | Password       |
-| -------- | --------------------- | -------------- |
-| Admin    | admin@pizzahub.test   | Admin@1234     |
-| Vendor   | slice@pizzahub.test   | Vendor@1234    |
-| Vendor   | crust@pizzahub.test   | Vendor@1234    |
-| Customer | eater@pizzahub.test   | Customer@1234  |
-
-Admin accounts can **never** be created through the public sign up page. The
-seed creates one through the Better Auth API and then promotes it in MongoDB.
 
 ## Environment variables
 
